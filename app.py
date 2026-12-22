@@ -20,7 +20,7 @@ HTML_TEMPLATE = """
         .container { width: 100%; max-width: 640px; background: #1e293b; padding: 24px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
         h1 { margin-top: 0; font-size: 1.5rem; color: #38bdf8; }
         label { display: block; margin: 14px 0 6px; font-size: 0.9rem; color: #94a3b8; }
-        select, input, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 0.95rem; }
+        select, input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 0.95rem; }
         button { margin-top: 18px; width: 100%; padding: 12px; border: none; border-radius: 8px; background: #0284c7; color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; }
         button:hover { background: #0369a1; }
         button:disabled { background: #475569; cursor: not-allowed; }
@@ -40,8 +40,8 @@ HTML_TEMPLATE = """
                 {% endfor %}
             </select>
 
-            <label for="turnstile_token">Turnstile Token</label>
-            <textarea id="turnstile_token" name="turnstile_token" rows="3" placeholder="Cloudflare Turnstile token yapıştırın (env tanımlıysa boş bırakabilirsiniz)"></textarea>
+            <label for="proxy">Proxy (Opsiyonel)</label>
+            <input type="text" id="proxy" name="proxy" placeholder="http://user:pass@ip:port (boş bırakılabilir)">
 
             <button type="submit" id="submitBtn">Hesap Oluştur ve Kredi Kontrol Et</button>
         </form>
@@ -57,10 +57,10 @@ HTML_TEMPLATE = """
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
             btn.disabled = true;
-            btn.textContent = "İşlem yapılıyor (kod bekleniyor)...";
+            btn.textContent = "İşlem yapılıyor (tarayıcı & kod bekleniyor)...";
             resultBox.style.display = "block";
             resultBox.className = "box";
-            resultBox.textContent = "İstek gönderildi, lütfen bekleyin...";
+            resultBox.textContent = "İstek gönderildi, CloakBrowser ile token alınıyor...";
 
             try {
                 const res = await fetch("/run", {
@@ -68,7 +68,7 @@ HTML_TEMPLATE = """
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         domain: document.getElementById("domain").value,
-                        turnstile_token: document.getElementById("turnstile_token").value.trim()
+                        proxy: document.getElementById("proxy").value.trim()
                     })
                 });
                 const data = await res.json();
@@ -112,9 +112,7 @@ def run_kaze():
     if domain not in kazeAI.WHITE_LIST_DOMAINS:
         return jsonify({"ok": False, "error": "Geçersiz domain seçimi."}), 400
 
-    turnstile_token = (data.get("turnstile_token") or os.environ.get("KAZE_TURNSTILE_TOKEN", "")).strip()
-    if not turnstile_token:
-        return jsonify({"ok": False, "error": "Turnstile token gerekli."}), 400
+    proxy = (data.get("proxy") or os.environ.get("PROXY", "")).strip()
 
     logs = []
     try:
@@ -130,6 +128,11 @@ def run_kaze():
 
         email = kazeAI.get_new_email(mail_session, domain)
         logs.append(f"[3/7] Geçici e-posta: {email}")
+
+        turnstile_token = kazeAI.get_turnstile_token_via_browser(email=email, proxy_url=proxy)
+        if not turnstile_token:
+            return jsonify({"ok": False, "error": "Tarayıcıdan Turnstile token alınamadı.", "logs": logs}), 500
+        logs.append("[4/7] Turnstile token tarayıcıdan otomatik alındı.")
 
         kazeAI.send_verification_code(
             kaze_session,
