@@ -157,7 +157,7 @@ class BrowserManager:
 
                             try:
                                 if candidate.is_visible():
-                                    candidate.click(timeout=1000)
+                                    candidate.click(timeout=60000)
                                     clicked = True
                                     break
                             except Exception:
@@ -173,7 +173,7 @@ class BrowserManager:
                                 body.count() > 0
                                 and body.is_visible()
                             ):
-                                body.click(timeout=1000)
+                                body.click(timeout=60000)
                                 clicked = True
 
                         if clicked:
@@ -239,7 +239,7 @@ class BrowserManager:
                         page.goto(
                             target_url,
                             wait_until="domcontentloaded",
-                            timeout=60000,
+                            timeout=1200000,
                         )
 
                         try:
@@ -257,13 +257,13 @@ class BrowserManager:
 
                                 start_btn.wait_for(
                                     state="visible",
-                                    timeout=20000,
+                                    timeout=120000,
                                 )
                                 start_btn.click()
 
                                 email_input.wait_for(
                                     state="visible",
-                                    timeout=15000,
+                                    timeout=105000,
                                 )
 
                             email_input.click()
@@ -279,7 +279,7 @@ class BrowserManager:
 
                             submit_btn.wait_for(
                                 state="visible",
-                                timeout=10000,
+                                timeout=100000,
                             )
 
                             # Gönder butonu Turnstile nedeniyle pasifse,
