@@ -259,7 +259,8 @@ class BrowserManager:
                                     state="visible",
                                     timeout=120000,
                                 )
-                                start_btn.click(timeout=120000)
+                                page.keyboard.press("Escape")
+                                start_btn.dispatch_event("click")
 
                                 email_input.wait_for(
                                     state="visible",
