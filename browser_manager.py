@@ -49,7 +49,7 @@ class BrowserManager:
         )
         self.thread.start()
 
-        self.ready_event.wait(timeout=60)
+        self.ready_event.wait(timeout=600)
         if self._startup_error is not None:
             raise self._startup_error
 
