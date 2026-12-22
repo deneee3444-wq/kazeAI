@@ -259,7 +259,7 @@ class BrowserManager:
                                     state="visible",
                                     timeout=120000,
                                 )
-                                start_btn.click()
+                                start_btn.click(timeout=120000)
 
                                 email_input.wait_for(
                                     state="visible",
