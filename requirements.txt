@@ -2,6 +2,6 @@ flask>=3.0.0
 curl_cffi>=0.7.0
 requests>=2.31.0
 beautifulsoup4>=4.12.0
-cloakbrowser>=0.6.2
+cloakbrowser>=0.6.4
 playwright>=1.40.0
 gunicorn>=21.2.0
